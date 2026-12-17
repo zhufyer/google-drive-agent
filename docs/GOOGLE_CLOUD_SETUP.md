@@ -1,75 +1,75 @@
-# راهنمای ساخت OAuth در Google Cloud Console
+# Google Cloud Console Setup (one time, ~5 minutes)
 
-این راهنما حدود **۵ دقیقه** طول می‌کشد و فقط **یک بار** انجام می‌شود.
-بعد از آن، هر ایجنت با همین فایل `credentials.json` به درایو شما وصل می‌شود.
+You only do this once. After it, `python -m google_drive_agent` works
+forever — for you and for any agent you hand the kit to.
 
 ---
 
-## مرحله ۱ — ساخت پروژه
+## Step 1 — Create a project
 
-1. وارد [console.cloud.google.com](https://console.cloud.google.com) شوید.
-2. از منوی بالای صفحه روی انتخاب پروژه کلیک کنید → **New Project**
-3. یک نام دلخواه بنویسید (مثلاً `my-drive-agent`) → **Create**
+1. Open [console.cloud.google.com](https://console.cloud.google.com).
+2. Top-left project selector → **New Project**.
+3. Name it (e.g. `my-drive-agent`) → **Create**.
 
-## مرحله ۲ — فعال‌سازی Google Drive API
+## Step 2 — Enable the Google Drive API
 
-1. در منوی سمت چپ: **APIs & Services → Library**
-2. جستجو کنید: `Google Drive API` → روی آن کلیک کنید → **Enable**
+1. Left menu: **APIs & Services → Library**.
+2. Search for `Google Drive API` → open it → **Enable**.
 
-## مرحله ۳ — ساخت OAuth Client
+## Step 3 — Create the OAuth client
 
-1. **APIs & Services → Credentials**
-2. **Create Credentials → OAuth client ID**
-3. نوع اپلیکیشن: **Desktop app** ← ⚠️ مهم! نوع *Web application* کار نمی‌کند.
-4. یک نام بنویسید → **Create**
-5. روی دکمه دانلود (⬇) کلیک کنید تا فایل JSON دانلود شود.
+1. **APIs & Services → Credentials**.
+2. **Create Credentials → OAuth client ID**.
+3. Application type: **Desktop app** — ⚠️ important: a *Web application*
+   client will fail later with `redirect_uri_mismatch`.
+4. Give it a name → **Create**.
+5. Click the download (⬇) button to save the JSON file.
 
-## مرحله ۴ — صفحه رضایت (OAuth Consent Screen)
+## Step 4 — OAuth consent screen
 
-1. **APIs & Services → OAuth consent screen**
-2. نوع کاربر: **External** → **Create**
-3. در بخش **Scopes** روی **Add or remove scopes** کلیک کنید، اسکوپ
-   `https://www.googleapis.com/auth/drive` را تیک بزنید → **Update**
-4. در بخش **Test users** ایمیل گوگل خودتان را اضافه کنید
-   (اگر اپ در حالت Testing باشد، فقط این ایمیل‌ها می‌توانند وارد شوند).
+1. **APIs & Services → OAuth consent screen**.
+2. User type: **External** → **Create**.
+3. **Scopes → Add or remove scopes**: tick
+   `https://www.googleapis.com/auth/drive` → **Update**.
+4. **Test users**: add your own Gmail address (while the app is in
+   *Testing*, only listed users can sign in).
 
-## مرحله ۵ — انتشار اپ (مهم!)
+## Step 5 — Publish (avoids re-login every 7 days)
 
-> در حالت **Testing** توکن هر **۷ روز** منقضی می‌شود و باید دوباره لاگین کنید.
-> برای رفع دائمی:
+1. On the consent screen click **Publish app**.
+2. The first sign-in shows an "unverified app" warning — this is expected
+   for personal projects: click **Advanced → Go to project (unsafe)** and
+   continue. (The warning only appears for your own project; publishing
+   removes the 7-day token expiry.)
 
-1. در صفحه OAuth consent screen روی **Publish app** کلیک کنید.
-2. دفعه اول ورود، هشدار «اپ تأیید نشده» (unverified app) می‌بینید — این طبیعی
-   است چون پروژه شخصی خودتان است. روی **Advanced → Go to project (unsafe)**
-   کلیک کنید و ادامه دهید. این هشدار فقط برای پروژه‌های شخصی است و امن است.
+## Step 6 — Place the file
 
-## مرحله ۶ — قرار دادن فایل
-
-فایل دانلودشده را با نام `credentials.json` در پوشه کیت قرار دهید:
+Save the downloaded JSON as `credentials.json` next to `AGENTS.md`:
 
 ```
 google-drive-agent/
 ├── AGENTS.md
-├── credentials.json   ← اینجا
+├── credentials.json   ← here
 └── ...
 ```
 
-## مرحله ۷ — اولین اتصال
+## Step 7 — Connect
 
 ```bash
-pip install -r requirements.txt
-python -c "from google_drive_agent import GoogleDriveClient; GoogleDriveClient(); print('connected')"
+python -m google_drive_agent
 ```
 
-مرورگر باز می‌شود؛ با **حساب گوگل خودتان** وارد شوید و **Allow** را بزنید.
-از این به بعد اتصال کاملاً خودکار است و توکن خودش رفرش می‌شود.
+A browser opens → sign in with **your** Google account → **Allow**.
+The command prints `✅ CONNECTED` and you are done.
 
 ---
 
-## نکات امنیتی
+## Security notes
 
-- `credentials.json` و `token.json` را هرگز در گیت کامیت نکنید و با کسی به اشتراک نگذارید.
-- توکن (`token.json`) مثل رمز عبور است — دسترسی کامل به درایو شما دارد.
-- اگر خواستید دسترسی را قطع کنید: در
+- Never commit or share `credentials.json` or `token.json` — they are in
+  `.gitignore` for this reason.
+- The token is equivalent to full access to your Drive; treat it like a
+  password.
+- To revoke access later:
   [myaccount.google.com/permissions](https://myaccount.google.com/permissions)
-  اپ را حذف کنید، یا در کنسول گوگل روی **Reset credentials** بزنید.
+  → remove the app, or click **Reset credentials** in the Cloud Console.

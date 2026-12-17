@@ -32,8 +32,11 @@ class GoogleDriveClient:
         credentials_path: str | Path | None = None,
         token_path: str | Path | None = None,
         scopes: list[str] | None = None,
+        allow_browser: bool = True,
     ):
-        creds = get_credentials(credentials_path, token_path, scopes)
+        creds = get_credentials(
+            credentials_path, token_path, scopes, allow_browser=allow_browser
+        )
         self._service = build("drive", "v3", credentials=creds)
 
     # ------------------------------------------------------------------ list

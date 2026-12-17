@@ -4,4 +4,4 @@ from .auth import get_credentials
 from .client import GoogleDriveClient
 
 __all__ = ["GoogleDriveClient", "get_credentials"]
-__version__ = "1.0.0"
+__version__ = "1.1.0"

@@ -20,6 +20,11 @@ def main(argv=None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("auth", help="Sign in / refresh the OAuth token")
+    sub.add_parser(
+        "setup",
+        help="One-command setup: deps + sign-in + verify "
+        "(same as `python -m google_drive_agent`)",
+    )
 
     p = sub.add_parser("list", help="List files in a folder")
     p.add_argument("--folder", default="root")
@@ -62,6 +67,11 @@ def main(argv=None) -> int:
         GoogleDriveClient()
         print("✅ Connected to Google Drive.")
         return 0
+
+    if args.command == "setup":
+        from .__main__ import main as setup_main
+
+        return setup_main([])
 
     drive = GoogleDriveClient()
 

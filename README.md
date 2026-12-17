@@ -1,51 +1,78 @@
 # Google Drive Agent Kit
 
-کیت آماده برای اتصال **هر ایجنت هوش مصنوعی** به Google Drive شما — بدون نیاز به کلید API یا رمز عبور، فقط با یک لاگین یک‌باره در مرورگر (OAuth 2.0).
+A self-contained Python kit that connects **any AI agent** to your Google
+Drive via OAuth 2.0. One command, no API keys, no passwords.
 
-## محتوا
-
-| فایل / پوشه | توضیح |
-|---|---|
-| `AGENTS.md` | دستورالعمل ایجنت‌ها (فایل اصلی — به هر ایجنت بدهید) |
-| `google_drive_agent/` | پکیج پایتون: احراز هویت + کلاینت درایو + CLI |
-| `docs/GOOGLE_CLOUD_SETUP.md` | راهنمای قدم‌به‌قدم ساخت OAuth در Google Cloud Console |
-| `examples/quickstart.py` | مثال عملی |
-| `credentials.example.json` | نمونه ساختار فایل credentials (فقط برای آشنایی) |
-
-## شروع سریع
+## One command
 
 ```bash
-# ۱) نصب وابستگی‌ها
-pip install -r requirements.txt
-
-# ۲) اولین اتصال (مرورگر باز می‌شود، با حساب گوگل خودتان Allow بزنید)
-python -c "from google_drive_agent import GoogleDriveClient; GoogleDriveClient(); print('connected')"
+python -m google_drive_agent
 ```
 
-> ⚠️ قبل از مرحله ۲ باید فایل `credentials.json` را طبق راهنمای
-> `docs/GOOGLE_CLOUD_SETUP.md` بسازید و در پوشه کیت قرار دهید (~۵ دقیقه، یک بار).
+It installs missing dependencies, signs in (browser only the first time),
+verifies access, and prints `✅ CONNECTED`. That is all an agent needs.
 
-## استفاده
+## Contents
+
+| Path | Purpose |
+|---|---|
+| `AGENTS.md` | Instructions for AI agents — hand this file to any agent |
+| `google_drive_agent/` | Package: OAuth auth + Drive client + `gdrive` CLI |
+| `docs/GOOGLE_CLOUD_SETUP.md` | One-time Google Cloud Console setup (English, ~5 min) |
+| `examples/quickstart.py` | Minimal working example |
+| `credentials.example.json` | Shape of the OAuth client file (sample only) |
+
+## First-time setup (once, ~5 minutes)
+
+1. Follow [`docs/GOOGLE_CLOUD_SETUP.md`](docs/GOOGLE_CLOUD_SETUP.md) to
+   create `credentials.json`.
+2. Run the one command above and click **Allow** in the browser.
+
+After that every run is silent and instant (the token refreshes itself).
+
+## Manual install
+
+```bash
+pip install -r requirements.txt
+# or install the package itself:
+pip install -e .
+```
+
+## Python API
 
 ```python
 from google_drive_agent import GoogleDriveClient
 
 drive = GoogleDriveClient()
-print(drive.list_files())                 # لیست فایل‌های ریشه
-drive.upload_file("notes.txt")            # آپلود
-drive.download_file("FILE_ID", "out.pdf") # دانلود
+print(drive.list_files())                        # root folder
+drive.upload_file("notes.txt")                   # upload
+drive.download_file("FILE_ID", "out.pdf")        # download (Docs → PDF)
+drive.share_file("FILE_ID", "friend@example.com", role="reader")
 ```
 
-یا با خط فرمان:
+## CLI
 
 ```bash
+gdrive setup
 gdrive list
 gdrive search "report"
 gdrive upload ./file.pdf
 gdrive download FILE_ID
+gdrive quota
 ```
 
-## امنیت
+## Environment overrides
 
-- `credentials.json` و `token.json` را هرگز در گیت کامیت نکنید (در `.gitignore` هستند).
-- توکن مثل رمز عبور است؛ آن را با کسی به اشتراک نگذارید.
+```bash
+export GOOGLE_DRIVE_CREDENTIALS=/path/to/credentials.json
+export GOOGLE_DRIVE_TOKEN=/path/to/token.json
+```
+
+## Security
+
+- `credentials.json` and `token.json` are secrets — listed in `.gitignore`;
+  never commit or share them.
+- The token grants access to the user's Drive; treat it like a password.
+- Default scope is full Drive; use
+  `scopes=["https://www.googleapis.com/auth/drive.file"]` for a narrower
+  grant (only files the app itself creates).
